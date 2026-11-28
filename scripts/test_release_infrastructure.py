@@ -9,12 +9,20 @@ import unittest
 from pathlib import Path
 
 from release_infrastructure import (
+    PluginSource,
     ReleaseError,
     artifact_specs,
     render_manifest,
     stage_artifacts,
     validate_manifest,
     validate_source,
+)
+
+SOURCE = PluginSource(
+    commit="1" * 40,
+    eov_ref="v1.1.0",
+    eov_commit="2" * 40,
+    plugin_api_tree="3" * 40,
 )
 
 
@@ -65,6 +73,7 @@ class GamepadReleaseInfrastructureTests(unittest.TestCase):
                 "gamepad",
                 "Gamepad",
                 "Provides support for using gamepads as input devices",
+                SOURCE,
             )
             validate_manifest(
                 tomllib.loads(content),
@@ -72,7 +81,25 @@ class GamepadReleaseInfrastructureTests(unittest.TestCase):
                 VERSION,
                 ENVIRONMENT,
                 specs,
+                SOURCE,
             )
+            self.assertIn('plugin_api_tree = "' + "3" * 40 + '"', content)
+            # eov's release refuses a release.toml without [source] or with
+            # another one than the build.
+            for tampered, message in (
+                (content.replace("[source]", "[origin]"), "missing \\[source\\]"),
+                (content.replace("3" * 40, "4" * 40), "does not match the build"),
+                (content.replace("1" * 40, "short"), "not a full git object id"),
+            ):
+                with self.assertRaisesRegex(ReleaseError, message):
+                    validate_manifest(
+                        tomllib.loads(tampered),
+                        "eosin-platform/eov-gamepad-plugin",
+                        VERSION,
+                        ENVIRONMENT,
+                        specs,
+                        SOURCE,
+                    )
             self.assertNotIn("/latest/", content)
             self.assertIn("[manifest]", content)
             self.assertIn("[plugin]", content)

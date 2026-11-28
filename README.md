@@ -256,10 +256,20 @@ and settings are written by a separate thread.
 
 ## Releasing
 
-`scripts/dispatch-release-workflow.sh <version>` starts the release workflow
-for a version that matches `Cargo.toml` and `plugin.toml`. It builds every
-platform against the pinned eov release, publishes the `.eop` files with
-checksums and writes `release.toml` for eov's plugin catalog.
+Releases are tag-first. Tag the commit to release with `v<version>` (the
+version in `Cargo.toml` and `plugin.toml`), push the tag, then run
+`scripts/dispatch-release-workflow.sh <version>`, which runs the release
+workflow on that tag. It builds every platform from exactly that commit,
+against the eov tag named by `[package.metadata.eov] ref` (push eov's tag
+first), publishes the `.eop` files with checksums, and writes `release.toml`
+for eov's plugin catalog. Its `[source]` table records the plugin commit,
+the eov commit and the tree of eov's `plugin_api`; eov's release takes this
+release only if that commit is the one eov's `plugins/gamepad` gitlink pins
+and the tree is its own. The release also signs `release.toml` with the
+official plugin key (`release.toml.minisig`, from the `release`
+environment's secrets) and checks it against the keys eov trusts before
+publishing; published releases are immutable. eov's `docs/releasing.md` has
+the whole order and the signing setup.
 
 ## Not implemented
 
