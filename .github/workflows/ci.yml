@@ -1,5 +1,9 @@
 name: CI
 
+# Lints and tests every push and pull request. Packages are built by
+# release.yml alone (build-linux-eop.yml, build-macos-eop.yml and
+# build-windows-eop.yml).
+
 on:
   push:
     branches: [master]
@@ -23,7 +27,7 @@ env:
 
 jobs:
   test:
-    name: Lint, test and package (Linux)
+    name: Lint and test (Linux)
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the plugin
@@ -86,16 +90,8 @@ jobs:
       - name: Script tests
         run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
-      - name: Build and package
-        shell: bash
-        run: |
-          set -euo pipefail
-          cargo build --release --locked
-          python3 scripts/package_eop.py --output dist/gamepad.eop
-          tar -tvf dist/gamepad.eop
-
-  build:
-    name: Build (${{ matrix.os }})
+  clippy:
+    name: Clippy (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
