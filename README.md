@@ -10,7 +10,9 @@ switch panes and tabs, and step through a series. A settings window, opened
 from the toolbar, holds dead zones, speeds, mappings and saved profiles.
 
 Version 1.0 targets eov 1.0 (plugin API 1.0). Release packages (`.eop`) are
-built for Linux, macOS and Windows on `x86_64` and `arm64`.
+built for Linux and Windows on `x86_64` and `arm64`, and for Apple-silicon
+macOS; since 1.1.3 there are none for Intel Macs
+([eov#15](https://github.com/eosin-platform/eov/issues/15)).
 
 <p align="center">
 	<img src="images/gamepad-settings-window.webp" width="768" alt="The gamepad settings window">
@@ -268,8 +270,8 @@ release only if that commit is the one eov's `plugins/gamepad` gitlink pins
 and the tree is its own. The release also signs `release.toml` with the
 official plugin key (`release.toml.minisig`, from the `release`
 environment's secrets) and checks it against the keys eov trusts before
-publishing; published releases are immutable. eov's `docs/releasing.md` has
-the whole order and the signing setup.
+publishing. eov's `docs/releasing.md` has the whole order and the signing
+setup.
 
 ## Not implemented
 
